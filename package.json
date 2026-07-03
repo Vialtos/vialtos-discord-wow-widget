@@ -1,6 +1,6 @@
 {
   "name": "vialtos-discord-wow-widget",
-  "version": "1.0.8",
+  "version": "1.0.10",
   "description": "Hourly Discord profile widget updater for a World of Warcraft character.",
   "type": "module",
   "private": true,

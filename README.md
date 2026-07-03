@@ -299,3 +299,10 @@ It shows the Mythic+ score without the `M+` suffix and combines all returned rai
 ```
 
 The full raid list is still available as `raid_progress` / `raid_short`. For the main Stats Grid, use `mythic_plus_score_text` so it shows the full score with the `M+` suffix, while Mini Profile stays compact through `mini_summary`.
+
+
+## Latest layout notes
+
+- `display_name` is now only the character name, without guild, so the mini profile does not get clipped.
+- For the stats grid M+ slot use `Presentation Type: Text` with `Data Field: mythic_plus_score_text` to show the full value like `3981 M+`.
+- For the mini profile stat use `mini_summary`, which shows a compact value like `3981 • 9/10M`.

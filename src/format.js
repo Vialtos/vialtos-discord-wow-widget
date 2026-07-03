@@ -322,7 +322,7 @@ export function buildWidgetData({ raiderProfile, blizzardProfile, config }) {
 
   const name = summary?.name || raiderProfile?.name || config.wow.character;
   const guild = getGuild(summary, raiderProfile);
-  const displayName = guild ? `${name} <${guild}>` : name;
+  const displayName = name;
   const realm = summary?.realm?.name || raiderProfile?.realm || config.wow.realm;
   const spec = getSpec(summary, raiderProfile);
   const ilvl = getIlvl(raiderProfile, summary);

@@ -262,7 +262,7 @@ Discord rejects profile payloads with more than 30 dynamic fields. This version 
 
 Recommended grid:
 
-- M+ -> `mythic_plus_score`
+- M+ Score -> `mythic_plus_score_text` (full text, for example `3981 M+`)
 - Raid -> `raid_short`
 - ilvl -> `item_level_text`
 - Main -> `pvp_score` or `main_stat`
@@ -282,3 +282,20 @@ Mini Profile Hero Image                      -> mini_profile_image
 ```
 
 `character_image` uses Blizzard's full-body render first (`main-raw` / `main`). `mini_profile_image` keeps the closer avatar/inset style for the mini profile.
+
+
+## Mini Profile compact text
+
+For the Mini Profile stat text, use this user data field:
+
+```txt
+mini_summary
+```
+
+It shows the Mythic+ score without the `M+` suffix and combines all returned raid progress entries into one Mythic progress value, for example:
+
+```txt
+3981 • 9/10M
+```
+
+The full raid list is still available as `raid_progress` / `raid_short`. For the main Stats Grid, use `mythic_plus_score_text` so it shows the full score with the `M+` suffix, while Mini Profile stays compact through `mini_summary`.

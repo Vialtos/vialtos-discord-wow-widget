@@ -163,29 +163,74 @@ export function getRaidProgressionEntries(profile) {
     .filter((entry) => entry.summary && entry.summary !== 'N/A');
 }
 
+function getSelectedRaidEntries(profile, raidConfig) {
+  const entries = getRaidProgressionEntries(profile);
+  if (entries.length === 0) return [];
+
+  if (raidConfig?.raidSlug) {
+    const match = entries.find((entry) => entry.slug === raidConfig.raidSlug);
+    return match ? [match] : [];
+  }
+
+  const wantedSlugs = raidConfig?.raidSlugs || [];
+  if (wantedSlugs.length > 0) {
+    return wantedSlugs
+      .map((slug) => entries.find((entry) => entry.slug === slug))
+      .filter(Boolean);
+  }
+
+  return entries;
+}
+
 function getRaidProgress(profile, raidConfig) {
   if (raidConfig?.raidProgressOverride) {
     return raidConfig.raidProgressOverride;
   }
 
-  const entries = getRaidProgressionEntries(profile);
-  if (entries.length === 0) return 'N/A';
-
-  if (raidConfig?.raidSlug) {
-    const match = entries.find((entry) => entry.slug === raidConfig.raidSlug);
-    if (match) return match.summary;
-  }
-
-  const wantedSlugs = raidConfig?.raidSlugs || [];
-  const selectedEntries = wantedSlugs.length > 0
-    ? wantedSlugs.map((slug) => entries.find((entry) => entry.slug === slug)).filter(Boolean)
-    : entries;
-
+  const selectedEntries = getSelectedRaidEntries(profile, raidConfig);
   if (selectedEntries.length === 0) return 'N/A';
 
   return selectedEntries
     .map((entry) => `${shortenRaidName(entry.name, entry.slug)} ${entry.summary}`)
     .join(' | ');
+}
+
+function parseMythicProgress(summary) {
+  const match = String(summary || '').match(/(\d+)\s*\/\s*(\d+)\s*M/i);
+  if (!match) return null;
+
+  return {
+    killed: Number(match[1]),
+    total: Number(match[2])
+  };
+}
+
+function getCombinedRaidProgress(profile, raidConfig) {
+  const selectedEntries = getSelectedRaidEntries(profile, raidConfig);
+  if (selectedEntries.length === 0) return 'N/A';
+
+  let killed = 0;
+  let total = 0;
+
+  for (const entry of selectedEntries) {
+    const parsed = parseMythicProgress(entry.summary);
+    const entryKilled = Number.isFinite(Number(entry.mythicBossesKilled))
+      ? Number(entry.mythicBossesKilled)
+      : parsed?.killed;
+    const entryTotal = Number.isFinite(Number(entry.totalBosses))
+      ? Number(entry.totalBosses)
+      : parsed?.total;
+
+    if (entryKilled == null || entryTotal == null || entryTotal <= 0) {
+      continue;
+    }
+
+    killed += entryKilled;
+    total += entryTotal;
+  }
+
+  if (total <= 0) return 'N/A';
+  return `${killed}/${total}M`;
 }
 
 function getIlvl(raiderProfile, blizzardSummary) {
@@ -283,8 +328,12 @@ export function buildWidgetData({ raiderProfile, blizzardProfile, config }) {
   const ilvl = getIlvl(raiderProfile, summary);
   const mplus = getMythicPlusScore(raiderProfile);
   const raid = getRaidProgress(raiderProfile, config.wow);
+  const raidCombined = getCombinedRaidProgress(raiderProfile, config.wow);
   const stats = getStats(statistics);
   const topSummary = `${ilvl} • ${mplus} M+`;
+  const miniSummary = raidCombined && raidCombined !== 'N/A'
+    ? `${mplus} • ${raidCombined}`
+    : `${mplus}`;
   const statsLine1 = `Crit ${stats.crit} • Haste ${stats.haste}`;
   const statsLine2 = `Mastery ${stats.mastery} • Vers ${stats.versatility}`;
   const hasteMastery = `${stats.haste} / ${stats.mastery}`;
@@ -314,8 +363,10 @@ export function buildWidgetData({ raiderProfile, blizzardProfile, config }) {
     ilvl,
     mplus,
     raid,
+    raidCombined,
     stats,
     topSummary,
+    miniSummary,
     statsLine1,
     statsLine2,
     hasteMastery,
@@ -341,12 +392,14 @@ export function buildDiscordPayload(widget) {
     { type: 1, name: 'server', value: `${widget.realm} EU` },
     { type: 1, name: 'spec', value: widget.spec },
     { type: 1, name: 'top_summary', value: widget.topSummary },
+    { type: 1, name: 'mini_summary', value: widget.miniSummary },
 
     { type: 2, name: 'mythic_plus_score', value: widget.mplus },
-    { type: 1, name: 'mythic_plus_score_text', value: `${widget.mplus}` },
+    { type: 1, name: 'mythic_plus_score_text', value: `${widget.mplus} M+` },
     { type: 1, name: 'mythic_plus_text', value: `${widget.mplus} M+` },
     { type: 1, name: 'raid_progress', value: widget.raid },
     { type: 1, name: 'raid_short', value: widget.raidShort },
+    { type: 1, name: 'raid_combined', value: widget.raidCombined },
     { type: 2, name: 'item_level', value: widget.ilvl },
     { type: 1, name: 'item_level_text', value: `${widget.ilvl}` },
     { type: 1, name: 'ilvl', value: `${widget.ilvl}` },

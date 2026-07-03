@@ -2,6 +2,12 @@
 
 Hourly updater for a Discord Profile Widget showing your World of Warcraft character data.
 
+Discord widget tutorial used for setup:
+
+```txt
+https://youtu.be/gYv7D83u7yQ
+```
+
 Default character:
 
 ```txt
@@ -21,15 +27,20 @@ Important: Discord profile widgets are still experimental. Discord's public FAQ 
 In the Discord widget editor, create User Data fields with these Data Field names:
 
 ```txt
-display_name        text
-guild               text
-server              text
-spec                text
-item_level          number
-item_level_text     text
-ilvl                text
-mythic_plus_score   number
-raid_progress       text
+display_name              text
+mini_display_name         text
+guild                     text
+server                    text
+spec                      text
+top_summary               text
+mini_summary              text
+item_level                number
+item_level_text           text
+ilvl                      text
+mythic_plus_score         number
+mythic_plus_score_text    text
+raid_progress             text
+raid_short                text
 crit                text
 haste               text
 mastery             text
@@ -42,31 +53,37 @@ main_stat           text
 pvp_score           text
 ```
 
-Suggested layout:
+Suggested full widget top layout:
 
 ```txt
-Vialtos <Milk>
-Fury Warrior - Ravencrest EU
-
-M+ 3245
-Raid 6/8M
-ilvl 712
-
-Crit 18% | Haste 24%
-Mastery 39% | Vers 7%
+Title:      display_name        -> Vialtos <Milk>
+Subtitle 1: spec                -> Fury Warrior
+Subtitle 2: server              -> Ravencrest EU
+Subtitle 3: top_summary         -> 291 • 3981 M+
+Hero:       character_image
 ```
+
+Suggested mini profile layout:
+
+```txt
+Title:      mini_display_name   -> Vialtos
+Stat:       mini_summary        -> 3981 M+ • 9/10M
+Hero:       mini_profile_image
+```
+
+Use `display_name` for the full widget if you want the guild visible. Use `mini_display_name` for Mini Profile if you want the small view to stay clean and not get cut off.
 
 ## Recommended compact grid
 
 For the current compact 6-slot grid, use short labels:
 
 ```txt
-M+      mythic_plus_score   number
-Raid    raid_short          text
-ilvl    item_level_text     text
-Main    pvp_score           text
-Haste   haste               text
-Mast    mastery             text
+M+      mythic_plus_score_text   text
+Raid    raid_short                text
+ilvl    item_level_text           text
+Main    pvp_score                 text
+Haste   haste                     text
+Mast    mastery                   text
 ```
 
 Secondary stats are formatted compactly, for example `25% 12.3k`, so both percentage and rating fit inside the Discord grid.
@@ -129,10 +146,10 @@ RAID_SLUG
 The workflow runs:
 
 ```cron
-0 * * * *
+17 * * * *
 ```
 
-That means roughly once per hour. GitHub schedule jobs can be delayed sometimes, so it is not guaranteed to run exactly at the minute.
+That means roughly once per hour, at 17 minutes past the hour. GitHub schedule jobs can be delayed sometimes, so it is not guaranteed to run exactly at the minute.
 
 ## Discord setup notes
 
@@ -157,6 +174,8 @@ with dynamic fields like:
   "data": {
     "dynamic": [
       { "type": 1, "name": "display_name", "value": "Vialtos <Milk>" },
+      { "type": 1, "name": "mini_display_name", "value": "Vialtos" },
+      { "type": 1, "name": "mini_summary", "value": "3981 M+ • 9/10M" },
       { "type": 1, "name": "guild", "value": "Milk" },
       { "type": 2, "name": "mythic_plus_score", "value": 3245 },
       { "type": 3, "name": "character_image", "value": { "url": "https://..." } }
@@ -262,7 +281,7 @@ Discord rejects profile payloads with more than 30 dynamic fields. This version 
 
 Recommended grid:
 
-- M+ Score -> `mythic_plus_score_text` (full text, for example `3981 M+`)
+- M+ -> `mythic_plus_score`
 - Raid -> `raid_short`
 - ilvl -> `item_level_text`
 - Main -> `pvp_score` or `main_stat`
@@ -282,27 +301,3 @@ Mini Profile Hero Image                      -> mini_profile_image
 ```
 
 `character_image` uses Blizzard's full-body render first (`main-raw` / `main`). `mini_profile_image` keeps the closer avatar/inset style for the mini profile.
-
-
-## Mini Profile compact text
-
-For the Mini Profile stat text, use this user data field:
-
-```txt
-mini_summary
-```
-
-It shows the Mythic+ score without the `M+` suffix and combines all returned raid progress entries into one Mythic progress value, for example:
-
-```txt
-3981 • 9/10M
-```
-
-The full raid list is still available as `raid_progress` / `raid_short`. For the main Stats Grid, use `mythic_plus_score_text` so it shows the full score with the `M+` suffix, while Mini Profile stays compact through `mini_summary`.
-
-
-## Latest layout notes
-
-- `display_name` is now only the character name, without guild, so the mini profile does not get clipped.
-- For the stats grid M+ slot use `Presentation Type: Text` with `Data Field: mythic_plus_score_text` to show the full value like `3981 M+`.
-- For the mini profile stat use `mini_summary`, which shows a compact value like `3981 • 9/10M`.

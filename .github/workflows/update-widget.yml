@@ -1,0 +1,37 @@
+name: Update Discord WoW Widget
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 * * * *'
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Update widget
+        run: npm run update
+        env:
+          WOW_REGION: eu
+          WOW_REALM: ravencrest
+          WOW_CHARACTER: vialtos
+          WOW_LOCALE: en_GB
+          RAID_SLUG: ${{ secrets.RAID_SLUG }}
+          RAID_SLUGS: ${{ secrets.RAID_SLUGS }}
+          RAID_PROGRESS_OVERRIDE: ${{ secrets.RAID_PROGRESS_OVERRIDE }}
+          PVP_SCORE_OVERRIDE: ${{ secrets.PVP_SCORE_OVERRIDE }}
+          DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
+          DISCORD_USER_ID: ${{ secrets.DISCORD_USER_ID }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_IDENTITY_ID: ${{ secrets.DISCORD_IDENTITY_ID }}
+          DISCORD_API_VERSION: v9
+          BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
+          BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
